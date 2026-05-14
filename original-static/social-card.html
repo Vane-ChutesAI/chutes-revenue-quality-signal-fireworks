@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Revenue quality summary card</title>
+  <style>
+    @font-face { font-family:'Tomato Grotesk'; src:url('https://cdn.rayonlabs.ai/fonts/Tomato/Tomato%20Grotesk%20Regular.woff2') format('woff2'); font-weight:400; font-style:normal; font-display:swap; }
+    @font-face { font-family:'Tomato Grotesk'; src:url('https://cdn.rayonlabs.ai/fonts/Tomato/Tomato%20Grotesk%20Semibold.woff2') format('woff2'); font-weight:600; font-style:normal; font-display:swap; }
+    @font-face { font-family:'Power Grotesk'; src:url('https://cdn.rayonlabs.ai/fonts/power/PowerGrotesk-Medium.woff2') format('woff2'); font-weight:500; font-style:normal; font-display:swap; }
+    @font-face { font-family:'JetBrains Mono'; src:url('https://rayon-labs.b-cdn.net/fonts/JetBrainsMonoNLNerdFont-Regular.woff2') format('woff2'); font-weight:400; font-style:normal; font-display:swap; }
+    :root {
+      --bg:#0B0F14;
+      --bg-deep:#050709;
+      --surface:rgba(17,23,38,.72);
+      --surface-2:rgba(20,32,48,.82);
+      --border:rgba(255,255,255,.08);
+      --text:#F3F4F6;
+      --text-2:#D1D5DB;
+      --muted:#9CA3AF;
+      --moss:#63D297;
+      --papaya:#FA5D19;
+      --violet:#8B5CF6;
+      --blue:#7EA8FF;
+    }
+    * { box-sizing:border-box; }
+    html, body { margin:0; width:100%; height:100%; overflow:hidden; }
+    body {
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:
+        radial-gradient(ellipse 55% 42% at 12% 8%, rgba(99,210,151,.12) 0%, rgba(126,168,255,.08) 36%, transparent 72%),
+        radial-gradient(ellipse 48% 40% at 92% 88%, rgba(250,93,25,.12) 0%, rgba(139,92,246,.10) 42%, transparent 76%),
+        linear-gradient(180deg, #0b0f14 0%, #050709 100%);
+      color:var(--text);
+      font-family:'Tomato Grotesk', Inter, system-ui, sans-serif;
+      letter-spacing:-.01em;
+    }
+    body::before {
+      content:'';
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      background-image:
+        radial-gradient(circle at 9% 18%, rgba(255,255,255,.12) 0 1px, transparent 1.6px),
+        radial-gradient(circle at 78% 20%, rgba(126,168,255,.18) 0 1px, transparent 1.8px),
+        radial-gradient(circle at 22% 74%, rgba(99,210,151,.16) 0 1px, transparent 1.7px),
+        radial-gradient(circle at 90% 76%, rgba(255,255,255,.10) 0 1px, transparent 1.5px),
+        radial-gradient(circle at 64% 12%, rgba(255,255,255,.08) 0 1px, transparent 1.6px),
+        radial-gradient(circle at 42% 86%, rgba(139,92,246,.18) 0 1px, transparent 1.8px);
+      opacity:.7;
+    }
+    .canvas {
+      width:min(1220px, calc(100vw - 24px));
+      height:min(540px, calc(100vh - 24px));
+      position:relative;
+      overflow:hidden;
+      border-radius:30px;
+      border:1px solid rgba(255,255,255,.06);
+      background:linear-gradient(180deg, rgba(11,15,20,.88), rgba(5,7,9,.96));
+      box-shadow:0 28px 80px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.04);
+      padding:24px 28px 22px;
+    }
+    .canvas::before,
+    .canvas::after {
+      content:'';
+      position:absolute;
+      border-radius:999px;
+      filter:blur(32px);
+      pointer-events:none;
+      opacity:.65;
+    }
+    .canvas::before {
+      width:320px;
+      height:320px;
+      right:-40px;
+      top:110px;
+      background:radial-gradient(circle at 30% 30%, rgba(126,168,255,.55), rgba(139,92,246,.28) 48%, rgba(250,93,25,.10) 72%, transparent 78%);
+    }
+    .canvas::after {
+      width:260px;
+      height:260px;
+      left:-60px;
+      top:-70px;
+      background:radial-gradient(circle at 50% 50%, rgba(99,210,151,.34), rgba(126,168,255,.12) 56%, transparent 75%);
+    }
+    .shell {
+      position:relative;
+      z-index:1;
+      height:100%;
+      display:grid;
+      grid-template-rows:auto auto 1fr auto;
+      gap:10px;
+    }
+    .topbar {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+    .brand {
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+    .logo-box {
+      width:42px;
+      height:42px;
+      border-radius:14px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:rgba(17,23,38,.9);
+      border:1px solid var(--border);
+      color:#fff;
+    }
+    .brand-copy strong {
+      display:block;
+      font-size:16px;
+      line-height:1.02;
+    }
+    .brand-copy span {
+      display:block;
+      color:var(--muted);
+      font-size:11px;
+      margin-top:3px;
+    }
+    .pill {
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      border-radius:999px;
+      border:1px solid rgba(99,210,151,.22);
+      background:rgba(99,210,151,.10);
+      color:var(--moss);
+      padding:8px 12px;
+      font-size:11px;
+      line-height:1;
+    }
+    .pill .dot {
+      width:8px;
+      height:8px;
+      border-radius:999px;
+      background:var(--moss);
+      box-shadow:0 0 18px rgba(99,210,151,.75);
+    }
+    .headline-wrap {
+      display:grid;
+      grid-template-columns:minmax(0, 1.2fr) minmax(280px, .72fr);
+      gap:14px;
+      align-items:end;
+    }
+    .eyebrow {
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:6px 10px;
+      border-radius:999px;
+      background:rgba(126,168,255,.10);
+      border:1px solid rgba(126,168,255,.18);
+      color:var(--blue);
+      font-size:11px;
+      margin-bottom:10px;
+    }
+    h1 {
+      margin:0;
+      font-size:48px;
+      line-height:.93;
+      font-weight:600;
+      max-width:12ch;
+    }
+    .gradient {
+      background:linear-gradient(90deg, #C4B5FD 0%, #7EA8FF 34%, #63D297 70%, #FCD34D 100%);
+      -webkit-background-clip:text;
+      background-clip:text;
+      color:transparent;
+    }
+    .lede {
+      margin-top:8px;
+      max-width:70ch;
+      color:var(--text-2);
+      font-size:13px;
+      line-height:1.32;
+    }
+    .quote-panel {
+      justify-self:end;
+      align-self:stretch;
+      width:100%;
+      border-radius:22px;
+      border:1px solid rgba(255,255,255,.06);
+      background:linear-gradient(180deg, rgba(17,23,38,.76), rgba(10,14,20,.78));
+      backdrop-filter:blur(18px);
+      padding:16px 16px 14px;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+      min-height:136px;
+    }
+    .quote-mark {
+      color:#7F8FFF;
+      font-size:34px;
+      line-height:1;
+      font-family:'Power Grotesk', 'Tomato Grotesk', sans-serif;
+      margin-bottom:6px;
+    }
+    .quote-text {
+      font-size:15px;
+      line-height:1.16;
+      color:var(--text);
+    }
+    .quote-source {
+      margin-top:10px;
+      color:var(--muted);
+      font-size:11px;
+    }
+    .grid {
+      display:grid;
+      grid-template-columns:repeat(3, 1fr);
+      gap:10px;
+      min-height:0;
+    }
+    .card {
+      position:relative;
+      overflow:hidden;
+      border-radius:22px;
+      border:1px solid rgba(255,255,255,.07);
+      background:linear-gradient(180deg, rgba(17,23,38,.82), rgba(10,15,22,.82));
+      backdrop-filter:blur(18px);
+      padding:14px 14px 12px;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
+      min-height:140px;
+    }
+    .card::before {
+      content:'';
+      position:absolute;
+      inset:auto auto -14px -8px;
+      width:180px;
+      height:180px;
+      border-radius:999px;
+      background:radial-gradient(circle at 50% 50%, var(--card-glow), transparent 70%);
+      opacity:.26;
+      filter:blur(20px);
+      pointer-events:none;
+    }
+    .card-label {
+      color:var(--muted);
+      font-size:10px;
+      letter-spacing:.08em;
+      text-transform:uppercase;
+    }
+    .card-value {
+      margin-top:7px;
+      font-size:30px;
+      line-height:.96;
+      font-weight:600;
+    }
+    .card-value small {
+      display:block;
+      margin-top:5px;
+      font-size:12px;
+      font-weight:400;
+      color:var(--text-2);
+      line-height:1.18;
+    }
+    .mini-line {
+      margin-top:8px;
+      display:flex;
+      align-items:center;
+      gap:8px;
+      color:var(--text-2);
+      font-size:10.5px;
+    }
+    .mini-line .mini-dot {
+      width:8px;
+      height:8px;
+      border-radius:999px;
+      background:var(--card-accent);
+      box-shadow:0 0 16px var(--card-accent);
+      flex:0 0 auto;
+    }
+    .insight {
+      display:grid;
+      grid-template-columns:auto 1fr;
+      gap:12px;
+      align-items:start;
+      border-radius:20px;
+      border:1px solid rgba(255,255,255,.06);
+      background:rgba(9,13,18,.72);
+      padding:12px 14px;
+    }
+    .insight-icon {
+      width:42px;
+      height:42px;
+      border-radius:14px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:rgba(255,255,255,.05);
+      border:1px solid rgba(255,255,255,.07);
+      color:var(--papaya);
+      font-family:'Power Grotesk', 'Tomato Grotesk', sans-serif;
+      font-size:16px;
+    }
+    .insight strong {
+      display:block;
+      font-size:13px;
+      margin-bottom:3px;
+    }
+    .insight p {
+      margin:0;
+      color:var(--text-2);
+      font-size:11.5px;
+      line-height:1.28;
+    }
+    .footer {
+      display:flex;
+      justify-content:space-between;
+      gap:16px;
+      color:var(--muted);
+      font-size:10.5px;
+      line-height:1.3;
+    }
+    .footer strong { color:var(--text-2); font-weight:500; }
+    .mono { font-family:'JetBrains Mono', monospace; }
+  </style>
+</head>
+<body>
+  <main class="canvas">
+    <div class="shell">
+      <section class="topbar">
+        <div class="brand">
+          <div class="logo-box">
+            <svg width="62" height="41" viewBox="0 0 62 41" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M38.01 39.6943C37.1263 41.1364 35.2525 41.4057 34.0442 40.2642L28.6738 35.1904C27.4656 34.049 27.4843 32.0273 28.7133 30.9115L34.1258 25.9979C40.1431 20.5352 48.069 18.406 55.6129 20.2255L59.6853 21.2078C59.8306 21.2428 59.9654 21.3165 60.0771 21.422C60.6663 21.9787 60.3364 23.0194 59.552 23.078L59.465 23.0845C52.0153 23.6409 45.1812 27.9913 40.9759 34.8542L38.01 39.6943Z" fill="currentColor"></path><path d="M15.296 36.5912C14.1726 37.8368 12.2763 37.7221 11.2913 36.349L0.547139 21.3709C-0.432786 20.0048 -0.0547272 18.0273 1.34794 17.1822L22.7709 4.27482C29.6029 0.158495 37.7319 -0.277291 44.8086 3.0934L60.3492 10.4956C60.5897 10.6101 60.7997 10.7872 60.9599 11.0106C61.8149 12.2025 60.8991 13.9056 59.5058 13.7148L50.2478 12.4467C42.8554 11.4342 35.4143 14.2848 30.1165 20.1587L15.296 36.5912Z" fill="currentColor"></path></svg>
+          </div>
+          <div class="brand-copy">
+            <strong>Chutes</strong>
+            <span>Post summary card</span>
+          </div>
+        </div>
+        <div class="pill"><span class="dot"></span>Signal over volume</div>
+      </section>
+
+      <section class="headline-wrap">
+        <div>
+          <div class="eyebrow">What the post actually argues</div>
+          <h1>Revenue <span class="gradient">quality</span> &gt; token volume</h1>
+          <div class="lede">The core takeaway is a reframing: the story is not raw token throughput. It is better monetization, stronger revenue quality, and execution that is compounding even while inventory tightens.</div>
+        </div>
+        <aside class="quote-panel">
+          <div>
+            <div class="quote-mark">“</div>
+            <div class="quote-text">Inventory is down by roughly two-thirds since December, but revenue is still stable to higher. That makes the point better than any slogan could.</div>
+          </div>
+          <div class="quote-source">Summary from the quoted takeaways shared in chat</div>
+        </aside>
+      </section>
+
+      <section class="grid">
+        <article class="card" style="--card-glow: rgba(99,210,151,.48); --card-accent: #63D297;">
+          <div class="card-label">Reframe</div>
+          <div class="card-value">Not volume<small>The strongest part of the post is the shift from <strong>token volume</strong> to <strong>revenue quality</strong>.</small></div>
+          <div class="mini-line"><span class="mini-dot"></span>Better quality of revenue is the actual headline</div>
+        </article>
+
+        <article class="card" style="--card-glow: rgba(126,168,255,.48); --card-accent: #7EA8FF;">
+          <div class="card-label">Hard proof</div>
+          <div class="card-value">~2/3 lower<small>Inventory has dropped by about two-thirds since December, while revenue is described as stable to up.</small></div>
+          <div class="mini-line"><span class="mini-dot"></span>Lower inventory, no collapse in monetization</div>
+        </article>
+
+        <article class="card" style="--card-glow: rgba(250,93,25,.42); --card-accent: #FA5D19;">
+          <div class="card-label">Chart signal</div>
+          <div class="card-value">≈$299K<small>Latest revenue per trillion tokens, versus a peak around <strong>≈$305K</strong>.</small></div>
+          <div class="mini-line"><span class="mini-dot"></span>Revenue efficiency is holding near peak levels</div>
+        </article>
+      </section>
+
+      <section class="insight">
+        <div class="insight-icon">↗</div>
+        <div>
+          <strong>Why it lands</strong>
+          <p>The charts reinforce the argument: latest <span class="mono">LLM tokens/day ≈ 54.7B</span>, while the smoothed revenue trend is still rising. The post also links near-term execution to the longer-term vision instead of treating them as separate stories.</p>
+        </div>
+      </section>
+
+      <section class="footer">
+        <div><strong>Design system:</strong> Chutes dark/glass aesthetic with restrained aurora glow and premium typography</div>
+        <div><strong>Note:</strong> This is a summary graphic built only from the quoted takeaways visible in chat.</div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
